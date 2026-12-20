@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공원에서 만난 고양이</title>
+<meta name="claude:search" content="A short pixel-art choice story game about meeting a calico cat in a park at night. The player taps answer buttons in a retro window to pet the cat, say goodbye or adopt it, reaching one of three endings. Cozy night park, warm room and sunny morning scenes in chunky pixel art, like a tiny visual novel.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d2038,#121426);--ink:#f4efe4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Galmuri11","Galmuri9",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:relative;overflow:hidden;width:min(100vw,calc(100dvh * 1200 / 1080 - 40px * 1200 / 1080));aspect-ratio:1200/1080;background:#000;box-shadow:0 0 0 4px #2a2d4a,0 12px 40px #0008;user-select:none}
+#a,#b{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transition:opacity .35s ease-out}
+#a.off,#b.off{opacity:0}
+.hot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;border-radius:6px}
+.hot:focus-visible{outline:4px solid #ffd66b;outline-offset:2px}
+.full{inset:0;width:100%;height:100%}
+.spr{position:absolute;overflow:hidden;transform-origin:50% 100%;pointer-events:none}
+.nod{animation:nod 1.4s ease-in-out infinite}
+.purr{animation:purr .32s steps(2,jump-none) infinite alternate}
+@keyframes nod{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes purr{from{transform:scale(1,1)}to{transform:scale(1.012,1.045)}}
+.walker{position:absolute;left:54.17%;top:78.52%;width:20%;aspect-ratio:240/160;pointer-events:none;--to:-133%;animation:follow 6s linear infinite}
+.walker.hero{left:16.67%;top:55.37%;width:27.5%;aspect-ratio:330/410;--to:-97%}
+.walker img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.walker .legb{animation:legs .5s steps(1) infinite}
+.walker.hero .legb{animation-duration:.6s}
+@keyframes legs{0%{opacity:0}50%{opacity:1}}
+@keyframes follow{0%{transform:translateX(0);opacity:0}6%{opacity:1}86%{opacity:1}100%{transform:translateX(var(--to));opacity:0}}
+.part{position:absolute;pointer-events:none;image-rendering:pixelated}
+.mongle{transform-origin:50% 55%;animation:mongle 2.6s ease-in-out infinite}
+@keyframes mongle{0%,100%{transform:scale(1.035,1)}50%{transform:scale(1,1.04)}}
+.bob{transform-origin:50% 50%;animation:bob 1.3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.sob{animation:sob 1.8s steps(1) infinite}
+@keyframes sob{0%,40%,60%,100%{transform:scale(1,1)}45%,55%{transform:scale(1.012,1.035)}50%{transform:scale(1.006,1.015)}}
+.qhop{transform-origin:50% 100%;animation:qhop 1.8s infinite}
+@keyframes qhop{0%,58%,100%{transform:translateY(0) scale(1);animation-timing-function:ease-out}66%{transform:translateY(-26%) scale(1);animation-timing-function:ease-in}74%{transform:translateY(0) scale(1.1,.88)}80%{transform:translateY(-6%) scale(.97,1.04)}86%{transform:translateY(0) scale(1)}}
+.star{position:absolute;width:2.4%;aspect-ratio:1;pointer-events:none;image-rendering:pixelated;opacity:0;animation:star 1.8s steps(1) infinite}
+@keyframes star{0%,62%{opacity:0;transform:scale(.5)}64%{opacity:1;transform:scale(.6)}70%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(.6)}84%,100%{opacity:0}}
+.tear{position:absolute;width:2%;aspect-ratio:3/4;pointer-events:none;image-rendering:pixelated;opacity:0;animation:fall 1.4s cubic-bezier(.5,0,1,1) infinite}
+@keyframes fall{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}35%{transform:translate(calc(var(--dx)*.55),-20%)}90%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.ripple{position:absolute;width:6%;aspect-ratio:11/3;pointer-events:none;image-rendering:pixelated;opacity:0;animation:ripple 1.4s steps(4) infinite}
+@keyframes ripple{0%,85%{opacity:0;transform:scale(.4)}86%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.4)}}
+.deco{position:absolute;pointer-events:none;image-rendering:pixelated}
+.deco.tw{animation:dtw 1.8s steps(3) infinite}
+@keyframes dtw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.55}}
+.deco.bob{animation:dbob 2.4s ease-in-out infinite}
+@keyframes dbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-18%)}}
+.tw{position:absolute;width:2.4%;aspect-ratio:1;pointer-events:none;image-rendering:pixelated;animation:tw 1.6s steps(1) infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(.7)}40%{opacity:1;transform:scale(1)}60%{opacity:1;transform:scale(.6)}80%{opacity:0}}
+.fly{position:absolute;width:2.5%;aspect-ratio:7/5;pointer-events:none;animation:fly var(--dur) linear infinite}
+.fly img{width:100%;height:100%;image-rendering:pixelated;display:block;animation:flap .24s steps(1) infinite}
+@keyframes flap{50%{transform:scaleX(.4)}}
+@keyframes fly{0%{transform:translate(0,0)}20%{transform:translate(180%,-160%)}40%{transform:translate(420%,-60%)}60%{transform:translate(620%,-220%)}80%{transform:translate(380%,-320%)}100%{transform:translate(0,0)}}
+.soap{position:absolute;bottom:-6%;pointer-events:none;image-rendering:pixelated;opacity:0;animation:soapup var(--dur) linear infinite}
+@keyframes soapup{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}25%{transform:translate(-30%,-1200%)}50%{transform:translate(25%,-2400%)}75%{transform:translate(-20%,-3600%)}88%{opacity:.8}100%{opacity:0;transform:translate(10%,-4800%)}}
+.fx.bub{width:2%;animation-duration:3.4s}
+.spr img{position:absolute;image-rendering:pixelated;max-width:none;transition:none!important}
+.fx{position:absolute;width:3%;aspect-ratio:1;pointer-events:none;image-rendering:pixelated;animation:floatup 2.6s ease-out infinite;opacity:0}
+@keyframes floatup{0%{opacity:0;transform:translateY(0)}15%{opacity:1}80%{opacity:.9}100%{opacity:0;transform:translateY(-260%)}}
+#bar{height:40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;width:min(100vw,calc(100dvh * 1200 / 1080 - 40px * 1200 / 1080));padding:0 6px;font-size:13px;opacity:.85}
+#bar button{font:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:4px;padding:4px 10px;min-height:32px;cursor:pointer}
+#hint{transition:opacity .3s}
+#visits{justify-self:end;text-decoration:underline;text-underline-offset:3px;opacity:.6;font-size:12px}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#a,#b{transition:none}.shake,.spr,.walker,.walker .legb,.part,.deco{animation:none}.fx,.tear,.ripple,.star,.tw,.fly,.soap{display:none}}
+main{display:flex;flex-direction:column;align-items:center}
+</style>
+</head>
+<body>
+<main>
+<div id="stage" aria-live="polite">
+  <img id="a" alt="">
+  <img id="b" alt="" class="off">
+  <div id="sprs"></div>
+  <div id="hots"></div>
+</div>
+<div id="bar"><span id="hint"></span><button id="home" type="button">처음으로</button><span id="visits"></span></div>
+</main>
+<script>
+{
+const S = {
+  title:   {img:'s01_title.png',       alt:'시작 화면: 공원에서 삼색이를 만났어요', hot:[[350,405,500,140,'c1','Game Start']]},
+  c1:      {img:'s02_choice1.png',     alt:'선택 1: 고양이가 당신에게 다가옵니다', hot:[[248,378,334,84,'pass','그냥 지나간다'],[612,378,330,84,'pet','쓰다듬는다']]},
+  pass:    {img:'s02c_pass.png',       alt:'그냥 지나가려는 순간, 말없이 바라보는 삼색이', next:'c1'},
+  pet:     {img:'s02b_pet.png',        alt:'고양이를 쓰다듬는 장면', next:'c2'},
+  c2:      {img:'s03_choice2.png',     alt:'선택 2: 고양이가 배를 보이네요', hot:[[122,428,305,84,'bye','삼색아 안녕'],[447,428,305,84,'pet','더 놀아준다'],[773,428,305,84,'adopt','바로 입양한다']]},
+  bye:     {img:'s03b_goodbye_empty.png',    alt:'삼색이와 작별 인사', next:'c3'},
+  adopt:   {img:'s04_adopt_end.png',   alt:'엔딩: 삼색이와 함께 행복한 집', end:true},
+  c3:      {img:'s05_choice3.png',     alt:'선택 3: 집에 와서 고양이가 생각나네요', hot:[[122,378,468,84,'c4','다음을 기약하며 잠이든다'],[610,378,468,84,'think','더 고양이 생각에 잠긴다']]},
+  think:   {img:'s05b_thinking.png',   alt:'삼색이 생각에 잠긴 밤', next:'c3'},
+  c4:      {img:'s06_choice4_noq.png',     alt:'선택 4: 다음날 아침, 고양이가 없다', hot:[[122,378,468,84,'imagine','고양이 그래도 잘지내겠지'],[610,378,468,84,'newcat','어쩔수 없지']]},
+  newcat:  {img:'s07_newcat_end.png',  alt:'엔딩: 치즈냥이와 행복한 집', end:true},
+  imagine: {img:'s08_imagine_end.png', alt:'엔딩: 삼색이의 행복을 비는 마음', end:true},
+};
+// character boxes [x, y, w, h, delay] on the 1200x1080 scene, and floating hearts [x, y, delay]
+const B = {
+  title:   {fx:[[700,760,0],[770,720,1.3]], deco:[[150,190,54,54,'deco_heart_pink.png','bob',0.0],[975,300,54,54,'deco_heart_blue.png','bob',0.37],[220,420,54,54,'deco_heart_lav.png','bob',0.74],[1000,175,54,54,'deco_big_yellow.png','tw',1.11],[120,330,54,54,'deco_big_pink.png','tw',1.48],[250,270,42,42,'deco_mid_blue.png','tw',0.05],[940,440,42,42,'deco_mid_lav.png','tw',0.42],[1050,380,30,30,'deco_sml_blue.png','tw',0.79],[900,220,30,30,'deco_sml_pink.png','tw',1.16],[270,180,30,30,'deco_ring_blue.png','tw',1.53],[1060,500,30,30,'deco_ring_pink.png','tw',0.1],[170,500,18,18,'deco_dot_yellow.png','tw',0.47],[40,20,54,54,'deco_big_blue.png','tw',0.84],[560,12,42,42,'deco_mid_pink.png','tw',1.21],[20,560,54,54,'deco_heart_pink.png','bob',1.58],[240,640,42,42,'deco_mid_yellow.png','tw',0.15],[1130,600,54,54,'deco_heart_lav.png','bob',0.52],[930,760,30,30,'deco_sml_lav.png','tw',0.89],[1120,700,54,54,'deco_big_pink.png','tw',1.26],[60,700,30,30,'deco_ring_lav.png','tw',1.63],[330,1000,30,30,'deco_sml_yellow.png','tw',0.2],[860,1020,18,18,'deco_dot_blue.png','tw',0.57]],
+            fly:[[150,800,0,9],[900,700,3,11]]},
+  pet:     {spr:[[186,696,220,314,0,'nod'],[362,876,216,134,0,'purr']], fx:[[420,700,0],[520,640,.9],[300,660,1.7]]},
+  bye:     {walk:[['hero','hero_walk'],['','cat_walk']]},
+  think:   {parts:[[396,294,402,300,'think_cloud.png','mongle',0],[516,606,36,34,'think_b1.png','bob',.3],[492,640,48,32,'think_b2.png','bob',0]],
+            fx:[[420,330,0,'bub'],[760,360,.8,'bub'],[600,280,1.6,'bub'],[470,520,2.4,'bub'],[740,520,1.2,'bub']]},
+  imagine: {soap:[[80,4,0,9],[230,3,2.5,8],[990,6,1,11],[1100,3,4,9],[700,3,5.5,8.5],[880,4,3.2,10],[420,3,6.8,9]]},
+  c2:      {spr:[[634,876,252,138,0,'purr']]},
+  c4:      {spr:[[210,690,280,285,0,'sob'],], parts:[[886,756,98,126,'q_mark.png','qhop',0]], stars:[[858,760,0],[1000,790,.1],[870,860,.05],[996,870,.12]], tears:[[288,878,-90,0],[392,878,80,.7],[300,878,-150,.35],[380,878,130,1.05]]},
+  adopt:   {fx:[[560,700,0],[680,660,1],[440,640,1.8]]},
+  newcat:  {fx:[[560,700,0],[680,660,1],[440,640,1.8]]},
+};
+const HEART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#28222a" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#f0546e" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/><path fill="#fff" d="M1 1h1v1H1z"/></svg>');
+const BUB = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 6" shape-rendering="crispEdges"><path fill="#28222a" d="M2 0h2v1h1v1h1v2H5v1H4v1H2V5H1V4H0V2h1V1h1z"/><path fill="#f8f6ff" d="M2 1h2v1h1v2H4v1H2V4H1V2h1z"/><path fill="#fff" d="M2 2h1v1H2z"/></svg>');
+const TEAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 4" shape-rendering="crispEdges"><path fill="#28222a" d="M1 0h1v1h1v2H2v1H1V3H0V1h1z"/><path fill="#96cef0" d="M1 1h1v2H1z"/></svg>');
+const STAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="#ffd66b" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/><path fill="#fff" d="M2 2h1v1H2z"/></svg>');
+const FLY = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 5" shape-rendering="crispEdges"><path fill="#28222a" d="M0 0h3v1h1V0h3v3H6v1H5v1H4V4H3v1H2V4H1V3H0z"/><path fill="#ffe27a" d="M1 1h2v2H2v1H1zM4 1h2v2H5v1H4z"/><path fill="#fff6c8" d="M1 1h1v1H1zM5 1h1v1H5z"/></svg>');
+const RING = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 3" shape-rendering="crispEdges"><path fill="#d8f0ff" d="M2 0h7v1h2v1H9v1H2V2H0V1h2zM2 1v1h7V1z"/></svg>');
+const $ = id => document.getElementById(id);
+const stage = $('stage'), hots = $('hots'), hint = $('hint');
+let front = $('a'), back = $('b'), cur = null;
+for (const k in S) { const i = new Image(); i.src = 'img/' + S[k].img; }
+const pct = (v, t) => (v / t * 100) + '%';
+function sprites(id) {
+  const box = $('sprs'); box.innerHTML = '';
+  const b = B[id] || {};
+  for (const [x, y, w, h, d, kind] of b.spr || []) {
+    const el = document.createElement('div'); el.className = 'spr ' + kind;
+    Object.assign(el.style, {left: pct(x, 1200), top: pct(y, 1080), width: pct(w, 1200), height: pct(h, 1080), animationDelay: d + 's'});
+    const im = document.createElement('img'); im.src = 'img/' + S[id].img; im.alt = '';
+    Object.assign(im.style, {width: (1200 / w * 100) + '%', height: (1080 / h * 100) + '%', left: (-x / w * 100) + '%', top: (-y / h * 100) + '%'});
+    el.appendChild(im); box.appendChild(el);
+  }
+  for (const [cls, name] of b.walk || []) {
+    const wk = document.createElement('div'); wk.className = ('walker ' + cls).trim();
+    for (const n of ['a', 'b']) { const im = document.createElement('img'); im.src = 'img/' + name + '_' + n + '.png'; im.alt = ''; im.className = 'leg' + n; wk.appendChild(im); }
+    box.appendChild(wk);
+  }
+  for (const [x, y, w, h, src, kind, d] of b.parts || []) {
+    const im = document.createElement('img'); im.className = 'part ' + kind; im.src = 'img/' + src; im.alt = '';
+    Object.assign(im.style, {left: pct(x, 1200), top: pct(y, 1080), width: pct(w, 1200), height: pct(h, 1080), animationDelay: d + 's'});
+    box.appendChild(im);
+  }
+  for (const [x, y, w, h, src, kind, d] of b.deco || []) {
+    const im = document.createElement('img'); im.className = 'deco ' + kind; im.src = 'img/' + src; im.alt = '';
+    Object.assign(im.style, {left: pct(x, 1200), top: pct(y, 1080), width: pct(w, 1200), height: pct(h, 1080), animationDelay: d + 's'});
+    box.appendChild(im);
+  }
+  for (const [x, y, d] of b.tw || []) {
+    const t = document.createElement('img'); t.className = 'tw'; t.src = STAR; t.alt = '';
+    Object.assign(t.style, {left: pct(x, 1200), top: pct(y, 1080), animationDelay: d + 's'});
+    box.appendChild(t);
+  }
+  for (const [x, y, d, dur] of b.fly || []) {
+    const w = document.createElement('div'); w.className = 'fly';
+    Object.assign(w.style, {left: pct(x, 1200), top: pct(y, 1080), animationDelay: -d + 's'}); w.style.setProperty('--dur', dur + 's');
+    const im = document.createElement('img'); im.src = FLY; im.alt = ''; w.appendChild(im); box.appendChild(w);
+  }
+  for (const [x, r, d, dur] of b.soap || []) {
+    const im = document.createElement('img'); im.className = 'soap'; im.src = 'img/soap' + r + '.png'; im.alt = '';
+    Object.assign(im.style, {left: pct(x, 1200), width: pct((2 * r + 1) * 6, 1200), animationDelay: d + 's'}); im.style.setProperty('--dur', dur + 's');
+    box.appendChild(im);
+  }
+  for (const [x, y, d] of b.stars || []) {
+    const t = document.createElement('img'); t.className = 'star'; t.src = STAR; t.alt = '';
+    Object.assign(t.style, {left: pct(x, 1200), top: pct(y, 1080), animationDelay: d + 's'});
+    box.appendChild(t);
+  }
+  for (const [x, y, dx, d] of b.tears || []) {
+    const t = document.createElement('img'); t.className = 'tear'; t.src = TEAR; t.alt = '';
+    Object.assign(t.style, {left: pct(x, 1200), top: pct(y, 1080), animationDelay: d + 's'});
+    t.style.setProperty('--dx', (dx / 24 * 100) + '%'); t.style.setProperty('--dy', ((1000 - y) / 32 * 100) + '%');
+    const r = document.createElement('img'); r.className = 'ripple'; r.src = RING; r.alt = '';
+    Object.assign(r.style, {left: pct(x + dx - 24, 1200), top: pct(1000, 1080), animationDelay: d + 's'});
+    box.append(t, r);
+  }
+  for (const [x, y, d, kind] of b.fx || []) {
+    const f = document.createElement('img'); f.className = kind ? 'fx ' + kind : 'fx'; f.src = kind === 'bub' ? BUB : HEART; f.alt = '';
+    Object.assign(f.style, {left: pct(x, 1200), top: pct(y, 1080), animationDelay: d + 's'});
+    box.appendChild(f);
+  }
+}
+function render(id) {
+  const s = S[id];
+  sprites(id);
+  hots.innerHTML = '';
+  const list = s.hot || [[0, 0, 1200, 1080, s.end ? 'title' : s.next, s.end ? '처음으로' : '계속']];
+  for (const [x, y, w, h, to, label] of list) {
+    const b = document.createElement('button');
+    b.className = s.hot ? 'hot' : 'hot full'; b.type = 'button'; b.setAttribute('aria-label', label);
+    Object.assign(b.style, {left: pct(x, 1200), top: pct(y, 1080), width: pct(w, 1200), height: pct(h, 1080)});
+    b.addEventListener('click', () => go(to));
+    hots.appendChild(b);
+  }
+  hint.textContent = s.hot ? (id === 'title' ? '' : '선택지를 눌러 주세요') : (s.end ? '엔딩! 화면을 누르면 처음으로' : '화면을 눌러 계속');
+}
+function go(id) {
+  if (id === cur) { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); return; }
+  cur = id;
+  back.src = 'img/' + S[id].img; back.alt = S[id].alt;
+  back.classList.remove('off'); front.classList.add('off');
+  [front, back] = [back, front];
+  render(id);
+  window.claude?.hot?.snapshot?.(() => ({cur}));
+}
+$('home').addEventListener('click', () => go('title'));
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && !S[cur].hot && document.activeElement === document.body) { e.preventDefault(); go(S[cur].end ? 'title' : S[cur].next); }
+});
+const start = d => { front.src = 'img/' + S[(d && S[d.cur]) ? d.cur : 'title'].img; cur = null; const id = (d && S[d.cur]) ? d.cur : 'title'; cur = id; front.alt = S[id].alt; render(id); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+<script data-goatcounter="https://myoon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+fetch('https://myoon.goatcounter.com/counter/TOTAL.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count)document.getElementById('visits').textContent='방문 '+d.count}).catch(()=>{});
+</script>
+</body>
+</html>
